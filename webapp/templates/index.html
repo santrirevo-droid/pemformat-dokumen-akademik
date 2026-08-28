@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ judul }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="app-header">
+  <h1>Pemformat Dokumen Akademik</h1>
+  <p>Ubah dokumen Word polos menjadi dokumen berformat akademik rapi — langsung dari browser.</p>
+</header>
+
+<main>
+  <!-- ============ 1. Dokumen ============ -->
+  <section class="card">
+    <h2>1. Dokumen</h2>
+    <div class="row">
+      <label class="field grow">
+        <span>Dokumen sumber (.docx)</span>
+        <input type="file" id="inp-file" accept=".docx">
+      </label>
+      <label class="field grow">
+        <span>Simpan hasil sebagai (nama berkas)</span>
+        <input type="text" id="inp-output-name" placeholder="otomatis: &lt;nama&gt;_terformat.docx">
+      </label>
+    </div>
+  </section>
+
+  <!-- ============ Tabs pengaturan ============ -->
+  <section class="card">
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="tab-halaman">Ukuran Halaman</button>
+      <button class="tab-btn" data-tab="tab-teks">Font &amp; Paragraf</button>
+      <button class="tab-btn" data-tab="tab-judul">Judul / Heading</button>
+      <button class="tab-btn" data-tab="tab-nomor">Nomor Halaman &amp; Lainnya</button>
+      <button class="tab-btn" data-tab="tab-admin">Halaman Administratif</button>
+    </div>
+
+    <!-- ---- Ukuran Halaman ---- -->
+    <div class="tab-panel active" id="tab-halaman">
+      <div class="row">
+        <label class="field">
+          <span>Preset ukuran kertas</span>
+          <select id="preset-kertas">
+            <option value="18.2,25.7" selected>Pedoman (18,2 x 25,7 cm)</option>
+            <option value="17.6,25.0">B5 (seperti contoh - 17,6 x 25 cm)</option>
+            <option value="21.0,29.7">A4 (21 x 29,7 cm)</option>
+            <option value="21.59,27.94">Letter/US (21,59 x 27,94 cm)</option>
+            <option value="21.59,33.0">F4/Folio (21,59 x 33 cm)</option>
+          </select>
+        </label>
+        <label class="field small">
+          <span>Lebar (cm)</span>
+          <input type="number" step="0.01" data-field="lebar_kertas_cm" value="18.2">
+        </label>
+        <label class="field small">
+          <span>Tinggi (cm)</span>
+          <input type="number" step="0.01" data-field="tinggi_kertas_cm" value="25.7">
+        </label>
+      </div>
+      <hr>
+      <div class="row">
+        <label class="field">
+          <span>Preset margin</span>
+          <select id="preset-margin">
+            <option value="2.5,2.5,2.5,2.5" selected>Seperti contoh (2,5 cm rata)</option>
+            <option value="4.0,3.0,3.0,4.0">Standar skripsi umum (4-3-3-3)</option>
+            <option value="2.0,2.0,2.0,2.0">Sempit (2 cm rata)</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field small"><span>Atas (cm)</span><input type="number" step="0.01" data-field="margin_atas_cm" value="2.5"></label>
+        <label class="field small"><span>Bawah (cm)</span><input type="number" step="0.01" data-field="margin_bawah_cm" value="2.5"></label>
+        <label class="field small"><span>Kiri (cm)</span><input type="number" step="0.01" data-field="margin_kiri_cm" value="2.5"></label>
+        <label class="field small"><span>Kanan (cm)</span><input type="number" step="0.01" data-field="margin_kanan_cm" value="2.5"></label>
+      </div>
+    </div>
+
+    <!-- ---- Font & Paragraf ---- -->
+    <div class="tab-panel" id="tab-teks">
+      <div class="row">
+        <label class="field"><span>Font teks Latin</span><input type="text" data-field="font_latin" value="Times New Roman"></label>
+        <label class="field small"><span>Ukuran (pt)</span><input type="number" step="0.5" data-field="ukuran_font_latin_pt" value="12"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Font teks Arab</span><input type="text" data-field="font_arab" value="Traditional Arabic"></label>
+        <label class="field small"><span>Ukuran (pt)</span><input type="number" step="0.5" data-field="ukuran_font_arab_pt" value="16"></label>
+      </div>
+      <p class="hint">Font Arab dipakai otomatis hanya untuk huruf Arab dalam teks (satu paragraf boleh campur Latin+Arab).</p>
+      <hr>
+      <div class="row">
+        <label class="field">
+          <span>Spasi baris</span>
+          <select data-field="spasi_baris" data-type="float">
+            <option value="1.0" selected>1.0 (Tunggal, seperti contoh)</option>
+            <option value="1.15">1.15 (Rapat)</option>
+            <option value="1.5">1.5 (Satu setengah)</option>
+            <option value="2.0">2.0 (Ganda)</option>
+          </select>
+        </label>
+        <label class="field small"><span>Indentasi baris pertama (cm)</span><input type="number" step="0.1" data-field="indentasi_baris_pertama_cm" value="1.0"></label>
+        <label class="field small"><span>Spasi setelah paragraf (pt)</span><input type="number" step="1" data-field="spasi_setelah_paragraf_pt" value="0"></label>
+      </div>
+      <label class="checkbox"><input type="checkbox" data-field="rata_kiri_kanan" data-type="bool" checked> Rata kiri-kanan (justify)</label>
+    </div>
+
+    <!-- ---- Judul / Heading ---- -->
+    <div class="tab-panel" id="tab-judul">
+      <fieldset>
+        <legend>Deteksi otomatis judul berdasarkan pola teks</legend>
+        <label class="checkbox"><input type="checkbox" data-field="deteksi_bab" data-type="bool" checked> Judul BAB, misalnya “BAB I”</label>
+        <label class="checkbox"><input type="checkbox" data-field="deteksi_huruf_besar" data-type="bool" checked> Sub-judul “A. B. C.” (risiko salah-deteksi rendah)</label>
+        <label class="checkbox"><input type="checkbox" data-field="deteksi_angka" data-type="bool"> Sub-judul “1. 2. 3.” (⚠ bisa salah kena daftar/nomor urut biasa — periksa hasil pindai)</label>
+        <label class="checkbox"><input type="checkbox" data-field="deteksi_huruf_kecil" data-type="bool"> Sub-judul “a. b. c.” (⚠ bisa salah kena daftar/nomor urut biasa — periksa hasil pindai)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Gaya judul BAB (sesuai Pedoman Penulisan)</legend>
+        <label class="checkbox"><input type="checkbox" data-field="halaman_baru_tiap_bab" data-type="bool" checked> Mulai halaman baru setiap BAB</label>
+        <label class="checkbox"><input type="checkbox" data-field="huruf_besar_judul_bab" data-type="bool" checked> Tulis BAB &amp; judul bab dengan HURUF BESAR semua</label>
+        <div class="row">
+          <label class="field small"><span>Jarak dari atas halaman ke judul BAB (cm)</span><input type="number" step="0.1" data-field="jarak_atas_judul_bab_cm" value="7.5"></label>
+        </div>
+        <p class="hint">Pedoman: margin atas 10cm → disimulasikan sbg 7,5cm tambahan di atas margin normal 2,5cm.</p>
+        <div class="row">
+          <label class="field small"><span>Jarak sebelum sub-judul A./B./C. (pt)</span><input type="number" step="1" data-field="spasi_sebelum_subbab_a_pt" value="41"></label>
+          <label class="field small"><span>Jarak transisi judul lainnya (pt)</span><input type="number" step="1" data-field="spasi_transisi_judul_pt" value="21"></label>
+        </div>
+        <p class="hint">Pedoman: “tiga spasi” sebelum sub-judul A./B./C., “1,5 spasi” untuk transisi judul lainnya.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Ukuran font tiap level judul (pt)</legend>
+        <div class="row">
+          <label class="field small"><span>Judul BAB</span><input type="number" step="0.5" data-field="ukuran_font_bab_pt" value="12"></label>
+          <label class="field small"><span>Sub A/B/C</span><input type="number" step="0.5" data-field="ukuran_font_subbab_a_pt" value="12"></label>
+          <label class="field small"><span>Sub 1/2/3</span><input type="number" step="0.5" data-field="ukuran_font_subbab_angka_pt" value="12"></label>
+          <label class="field small"><span>Sub a/b/c</span><input type="number" step="0.5" data-field="ukuran_font_subbab_huruf_kecil_pt" value="12"></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- ---- Nomor Halaman & Lainnya ---- -->
+    <div class="tab-panel" id="tab-nomor">
+      <fieldset>
+        <legend>Penomoran halaman — bagian awal (Romawi)</legend>
+        <label class="checkbox"><input type="checkbox" data-field="nomor_halaman_aktif" data-type="bool" checked> Tambahkan nomor halaman</label>
+        <div class="row">
+          <label class="field small">
+            <span>Posisi (bagian awal)</span>
+            <select data-field="posisi_nomor_halaman">
+              <option value="bawah-tengah" selected>Tengah bawah</option>
+              <option value="atas-kanan">Kanan atas</option>
+              <option value="atas-tengah">Tengah atas</option>
+            </select>
+          </label>
+        </div>
+        <label class="checkbox"><input type="checkbox" data-field="romawi_untuk_bagian_awal" data-type="bool"> Angka Romawi (i, ii, iii, …) untuk halaman sebelum BAB pertama, lalu mulai ulang 1, 2, 3, … dari BAB pertama</label>
+      </fieldset>
+      <fieldset>
+        <legend>Penomoran halaman — bagian isi/BAB (sesuai Pedoman Penulisan)</legend>
+        <label class="checkbox"><input type="checkbox" data-field="nomor_halaman_ganjil_genap" data-type="bool" checked> Pakai aturan resmi: ganjil di kanan-atas, genap di kiri-atas, kecuali halaman pertama tiap BAB di tengah-bawah (tiap BAB otomatis jadi section tersendiri)</label>
+        <label class="checkbox"><input type="checkbox" data-field="catatan_kaki_mulai_ulang_tiap_bab" data-type="bool" checked> Nomor catatan kaki mulai ulang dari 1 di tiap BAB</label>
+      </fieldset>
+      <fieldset>
+        <legend>Catatan kaki (footnote)</legend>
+        <label class="checkbox"><input type="checkbox" data-field="format_catatan_kaki_aktif" data-type="bool" checked> Rapikan format catatan kaki (font &amp; rata kiri-kanan)</label>
+        <div class="row">
+          <label class="field small"><span>Ukuran font Latin (pt)</span><input type="number" step="0.5" data-field="ukuran_font_catatan_kaki_pt" value="10"></label>
+          <label class="field small"><span>Ukuran font Arab (pt)</span><input type="number" step="0.5" data-field="ukuran_font_catatan_kaki_arab_pt" value="14"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Lainnya</legend>
+        <label class="checkbox"><input type="checkbox" data-field="sisipkan_daftar_isi" data-type="bool"> Sisipkan bidang Daftar Isi otomatis (di paragraf berjudul “DAFTAR ISI”, perlu di-update sekali di Word)</label>
+      </fieldset>
+    </div>
+
+    <!-- ---- Halaman Administratif ---- -->
+    <div class="tab-panel" id="tab-admin">
+      <fieldset>
+        <legend>Halaman yang disisipkan (menggantikan bagian berjudul sama bila ada)</legend>
+        <div class="row">
+          <label class="checkbox"><input type="checkbox" id="admin-cover"> Sampul (Cover)</label>
+          <label class="checkbox"><input type="checkbox" id="admin-pernyataan"> Pernyataan Keaslian</label>
+          <label class="checkbox"><input type="checkbox" id="admin-persetujuan"> Tanda Persetujuan</label>
+          <label class="checkbox"><input type="checkbox" id="admin-pengesahan"> Tanda Pengesahan (+ tabel penguji)</label>
+        </div>
+        <label class="field small">
+          <span>Jenis karya</span>
+          <select data-admin="jenis_karya">
+            <option value="TESIS" selected>TESIS</option>
+            <option value="SKRIPSI">SKRIPSI</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Khusus halaman Sampul (Cover)</legend>
+        <label class="field"><span>Nama kampus lengkap (baris terakhir sampul)</span>
+          <input type="text" data-admin="nama_kampus_lengkap" value="PASCASARJANA UNIVERSITAS PTIQ JAKARTA"></label>
+        <div class="row">
+          <label class="field small"><span>Tahun Masehi</span><input type="text" data-admin="tahun_masehi" placeholder="kosongkan = tahun berjalan"></label>
+          <label class="field small"><span>Tahun Hijriah</span><input type="text" data-admin="tahun_hijriah" placeholder="kosongkan = tidak ditampilkan"></label>
+        </div>
+        <label class="checkbox"><input type="checkbox" id="admin-sisip-logo"> Sisipkan logo kampus (rata tengah, di atas “Oleh:”)</label>
+        <label class="field small">
+          <span>Berkas logo (kosongkan untuk pakai logo bawaan aplikasi)</span>
+          <input type="file" id="admin-logo" accept=".png,.jpg,.jpeg,.bmp,.gif">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Data umum (dipakai di beberapa halaman sekaligus)</legend>
+        <label class="field"><span>Judul lengkap</span><input type="text" data-admin="judul"></label>
+        <div class="row">
+          <label class="field"><span>Nama mahasiswa</span><input type="text" data-admin="nama"></label>
+          <label class="field small"><span>NIM</span><input type="text" data-admin="nim"></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>Program Studi</span><input type="text" data-admin="program_studi"></label>
+          <label class="field"><span>Konsentrasi</span><input type="text" data-admin="konsentrasi"></label>
+        </div>
+        <label class="field"><span>Nama lengkap prodi (untuk “Diajukan kepada …”)</span><input type="text" data-admin="nama_program_lengkap"></label>
+        <div class="row">
+          <label class="field"><span>Strata (mis. Strata Satu/Dua)</span><input type="text" data-admin="strata" value="Strata Dua"></label>
+          <label class="field"><span>Gelar (mis. Sarjana Agama (S.Ag.))</span><input type="text" data-admin="gelar" value="Magister Agama (M.Ag.)"></label>
+        </div>
+        <div class="row">
+          <label class="field small"><span>Kota</span><input type="text" data-admin="kota" value="Jakarta"></label>
+          <label class="field small"><span>Tanggal (kosongkan = titik-titik)</span><input type="text" data-admin="tanggal"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pembimbing (Tanda Persetujuan &amp; Tanda Pengesahan)</legend>
+        <div class="row">
+          <label class="field"><span>Pembimbing I</span><input type="text" data-admin="pembimbing_1"></label>
+          <label class="field"><span>Pembimbing II</span><input type="text" data-admin="pembimbing_2"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Tim penguji (Tanda Pengesahan)</legend>
+        <div class="row">
+          <label class="field"><span>Ketua sidang</span><input type="text" data-admin="ketua_sidang"></label>
+          <label class="field"><span>Sekretaris/Panitia</span><input type="text" data-admin="sekretaris"></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>Penguji I</span><input type="text" data-admin="penguji_1"></label>
+          <label class="field"><span>Penguji II</span><input type="text" data-admin="penguji_2"></label>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+
+  <!-- ============ 2. Pindai ============ -->
+  <section class="card">
+    <h2>2. Pindai Dokumen</h2>
+    <button id="btn-scan" class="btn btn-primary">Pindai Dokumen (deteksi judul)</button>
+    <span class="hint">Pindai dulu supaya Anda bisa meninjau/mengoreksi judul yang terdeteksi.</span>
+  </section>
+
+  <!-- ============ 3. Tinjau ============ -->
+  <section class="card" id="card-hasil" hidden>
+    <h2>3. Tinjau judul yang terdeteksi (opsional — boleh dikoreksi)</h2>
+    <div class="bulk-row">
+      <span>Ubah baris yang dicentang jadi:</span>
+      <button class="btn btn-sm" data-level="bab">BAB</button>
+      <button class="btn btn-sm" data-level="judul_bab">Judul Bab</button>
+      <button class="btn btn-sm" data-level="a">Sub A/B/C</button>
+      <button class="btn btn-sm" data-level="num">Sub 1/2/3</button>
+      <button class="btn btn-sm" data-level="low">Sub a/b/c</button>
+      <button class="btn btn-sm" data-level="">Bukan judul</button>
+      <label class="checkbox" style="margin-left:auto"><input type="checkbox" id="chk-all"> pilih semua</label>
+    </div>
+    <div class="table-wrap">
+      <table id="tabel-hasil">
+        <thead><tr><th></th><th>#</th><th>Cuplikan teks paragraf</th><th>Level terdeteksi</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 4. Proses ============ -->
+  <section class="card">
+    <h2>4. Terapkan Format &amp; Unduh</h2>
+    <button id="btn-process" class="btn btn-primary" disabled>Terapkan Format &amp; Unduh</button>
+    <span id="spinner" class="spinner" hidden></span>
+  </section>
+
+  <!-- ============ Log ============ -->
+  <section class="card">
+    <h2>Catatan proses</h2>
+    <pre id="log" class="log"></pre>
+  </section>
+</main>
+
+<footer><p id="status">Silakan pilih dokumen Word yang ingin diformat.</p></footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
