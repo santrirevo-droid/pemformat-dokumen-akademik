@@ -77,13 +77,64 @@ pertama sesudahnya jadi lambat ~30-60 detik untuk bangun lagi) — cukup untuk
 pemakaian pribadi/demo. Untuk selalu aktif, naik ke paket berbayar (mulai
 ~$7/bulan).
 
+## Deploy ke PythonAnywhere (gratis, tanpa kartu kredit)
+
+Alternatif Render yang tetap gratis selamanya tanpa perlu kartu kredit.
+Setup-nya manual lewat konsol web mereka (tidak perlu install apa pun di
+komputer sendiri). Fakta penting: paket gratis "Beginner" PythonAnywhere
+membatasi 100 detik CPU/hari, tapi batas itu **hanya berlaku untuk
+konsol/scheduled task, bukan untuk web app** — jadi web app di paket
+gratis tetap langsung merespons tiap saat, tidak "tidur" seperti Render.
+Batas ukuran unggahan globalnya 100 MB (jauh di atas default `MAX_UPLOAD_MB=40`
+di app ini).
+
+1. Daftar akun gratis di
+   [pythonanywhere.com/registration/register/beginner](https://www.pythonanywhere.com/registration/register/beginner/).
+2. Buka tab **Consoles** → **Bash**, lalu clone repo ini:
+   ```bash
+   git clone https://github.com/santrirevo-droid/pemformat-dokumen-akademik.git
+   ```
+3. Buat virtualenv & pasang dependensi (sesuaikan versi Python dengan yang
+   tersedia di akun Anda, mis. 3.10/3.11):
+   ```bash
+   mkvirtualenv --python=/usr/bin/python3.10 pemformat-env
+   pip install -r pemformat-dokumen-akademik/webapp/requirements.txt
+   ```
+   (`gunicorn` di requirements tidak dipakai di sini — PythonAnywhere punya
+   server WSGI sendiri — aman diabaikan.)
+4. Buka tab **Web** → **Add a new web app** → pakai domain gratis
+   `<username>.pythonanywhere.com` → pilih **Manual configuration**
+   (BUKAN wizard "Flask") → pilih versi Python yang sama dengan virtualenv.
+5. Di halaman konfigurasi yang muncul, isi (ganti `<username>` dengan
+   username Anda):
+   - **Virtualenv**: `/home/<username>/.virtualenvs/pemformat-env`
+   - **Code → Source code**: `/home/<username>/pemformat-dokumen-akademik/webapp`
+   - **Code → WSGI configuration file**: klik link-nya, hapus semua isinya,
+     ganti dengan:
+     ```python
+     import sys
+     path = '/home/<username>/pemformat-dokumen-akademik/webapp'
+     if path not in sys.path:
+         sys.path.insert(0, path)
+     from app import app as application
+     ```
+   - (Opsional, biar CSS/JS lebih cepat) di **Static files**, tambah
+     mapping URL `/static/` → Directory
+     `/home/<username>/pemformat-dokumen-akademik/webapp/static`
+6. Klik tombol hijau **Reload** di atas halaman Web, lalu buka
+   `https://<username>.pythonanywhere.com`.
+
+**Update setelah push ke GitHub berikutnya:** buka Bash console →
+`cd pemformat-dokumen-akademik && git pull` → klik **Reload** lagi di
+tab Web.
+
 ## Deploy ke platform lain
 
 Karena backend-nya Flask + gunicorn standar (bukan format khusus Render),
 config yang sama juga jalan hampir tanpa ubah di **Railway**, **Fly.io**,
-**PythonAnywhere**, atau VPS mana pun yang mendukung Python 3.11+:
-cukup `pip install -r webapp/requirements.txt` lalu jalankan perintah di
-`webapp/Procfile`.
+**Koyeb**, **Google Cloud Run**, atau VPS mana pun yang mendukung
+Python 3.11+: cukup `pip install -r webapp/requirements.txt` lalu jalankan
+perintah di `webapp/Procfile`.
 
 **Vercel** (serverless) BISA menjalankan aplikasi ini karena sudah
 stateless, tapi punya dua batasan penting yang perlu disadari:
@@ -93,8 +144,8 @@ stateless, tapi punya dua batasan penting yang perlu disadari:
   sangat panjang berisiko timeout.
 
 Kalau dokumen yang diproses biasanya kecil (tanpa banyak gambar) dan tidak
-terlalu panjang, Vercel tetap bisa dipakai; kalau tidak, Render/Railway/VPS
-lebih aman.
+terlalu panjang, Vercel tetap bisa dipakai; kalau tidak, Render/PythonAnywhere/
+Railway/VPS lebih aman.
 
 ## Catatan lain
 
